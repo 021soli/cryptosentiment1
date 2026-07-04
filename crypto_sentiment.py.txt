@@ -1,0 +1,43 @@
+import requests
+import sys
+
+def fetch_fear_and_greed_index():
+    """
+    Fetches the latest Crypto Fear & Greed Index from the Alternative.me API.
+    """
+    api_url = "https://api.alternative.me/fng/"
+
+    try:
+        response = requests.get(api_url)
+        response.raise_for_status()
+        data = response.json()
+
+        # Extract the latest data point
+        latest_data = data['data'][0]
+        index_value = int(latest_data['value'])
+        classification = latest_data['value_classification']
+
+        # Create a simple visual gauge based on the value (0 to 100)
+        # We use 20 blocks for the gauge (each block represents 5 points)
+        filled_blocks = index_value // 5
+        empty_blocks = 20 - filled_blocks
+        gauge = "█" * filled_blocks + "-" * empty_blocks
+
+        print("\n" + "*"*40)
+        print(" 🧠 CRYPTO FEAR & GREED METER ")
+        print("*"*40)
+        print(f" 🔹 Score  : {index_value} / 100")
+        print(f" 🔹 Status : {classification}")
+        print(f" 🔹 Meter  : [{gauge}]")
+        print("*"*40 + "\n")
+
+    except requests.exceptions.RequestException as error:
+        print(f"❌ Error connecting to the API: {error}")
+        sys.exit(1)
+    except (KeyError, ValueError, IndexError) as parse_error:
+        print(f"❌ Error parsing API data: {parse_error}")
+        sys.exit(1)
+
+if __name__ == "__main__":
+    print("Analyzing current market sentiment...")
+    fetch_fear_and_greed_index()
